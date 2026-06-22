@@ -1,14 +1,22 @@
 import { pipeline, type FeatureExtractionPipeline } from '@huggingface/transformers';
 
 const MODEL = 'Xenova/all-MiniLM-L6-v2';
+const createFeatureExtractionPipeline = pipeline as unknown as (
+  task: 'feature-extraction',
+  model: string,
+  options?: Record<string, unknown>,
+) => Promise<FeatureExtractionPipeline>;
+
+const cacheDir = process.env.TRANSFORMERS_CACHE ?? process.env.HF_HOME;
 
 export class Embedder {
   private extractor: FeatureExtractionPipeline | null = null;
 
   async init(): Promise<void> {
-    this.extractor = await pipeline('feature-extraction', MODEL, {
+    this.extractor = await createFeatureExtractionPipeline('feature-extraction', MODEL, {
       dtype: 'q8',
-    }) as FeatureExtractionPipeline;
+      ...(cacheDir ? { cache_dir: cacheDir } : {}),
+    });
   }
 
   async embed(text: string): Promise<Float32Array> {

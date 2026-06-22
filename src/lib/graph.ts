@@ -1,19 +1,57 @@
-import Graph from 'graphology';
-import louvain from 'graphology-communities-louvain';
-import betweennessCentrality from 'graphology-metrics/centrality/betweenness.js';
-import pagerank from 'graphology-metrics/centrality/pagerank.js';
+import { createRequire } from 'node:module';
 import type { Store } from './store.js';
 import type { PathResult, SubgraphResult, Community } from './types.js';
+
+type GraphAttributes = Record<string, unknown>;
+
+interface GraphLike {
+  order: number;
+  size: number;
+  addNode(id: string, attributes?: GraphAttributes): void;
+  addEdge(source: string, target: string, attributes?: GraphAttributes): void;
+  degree(id: string): number;
+  forEachNode(callback: (id: string, attributes: GraphAttributes) => void): void;
+  forEachEdge(
+    callback: (
+      edge: string,
+      attributes: GraphAttributes,
+      source: string,
+      target: string,
+    ) => void,
+  ): void;
+  getNodeAttribute(id: string, name: string): string;
+  hasEdge(source: string, target: string): boolean;
+  hasNode(id: string): boolean;
+  inNeighbors(id: string): string[];
+  neighbors(id: string): string[];
+  outNeighbors(id: string): string[];
+}
+
+type GraphOptions = {
+  multi?: boolean;
+  type?: 'mixed' | 'directed' | 'undirected';
+};
+
+type GraphConstructor = new (options?: GraphOptions) => GraphLike;
+type ScoreMapping = Record<string, number>;
+type Louvain = (graph: GraphLike, options?: { resolution?: number }) => ScoreMapping;
+type GraphMetric = (graph: GraphLike, options?: Record<string, unknown>) => ScoreMapping;
+
+const require = createRequire(import.meta.url);
+const GraphCtor = require('graphology') as GraphConstructor;
+const louvain = require('graphology-communities-louvain') as Louvain;
+const betweennessCentrality = require('graphology-metrics/centrality/betweenness') as GraphMetric;
+const pagerank = require('graphology-metrics/centrality/pagerank') as GraphMetric;
 
 /**
  * Run PageRank, filtering out isolated nodes that prevent convergence.
  * Isolates get a score of 0.
  */
-function safeRank(graph: Graph): Record<string, number> {
+function safeRank(graph: GraphLike): Record<string, number> {
   const scores: Record<string, number> = {};
 
   // Separate connected nodes from isolates
-  const connected = new Graph({ multi: false, type: 'undirected' });
+  const connected = new GraphCtor({ multi: false, type: 'undirected' });
   graph.forEachNode((id, attrs) => {
     if (graph.degree(id) > 0) {
       connected.addNode(id, attrs);
@@ -44,16 +82,16 @@ interface NeighborInfo {
 }
 
 export class KnowledgeGraph {
-  private graph: Graph;
+  private graph: GraphLike;
   private store: Store;
 
-  private constructor(graph: Graph, store: Store) {
+  private constructor(graph: GraphLike, store: Store) {
     this.graph = graph;
     this.store = store;
   }
 
   static fromStore(store: Store): KnowledgeGraph {
-    const graph = new Graph({ multi: true, type: 'directed' });
+    const graph = new GraphCtor({ multi: true, type: 'directed' });
     for (const id of store.allNodeIds()) {
       const node = store.getNode(id);
       if (node) graph.addNode(id, { title: node.title });
@@ -277,8 +315,8 @@ export class KnowledgeGraph {
       }));
   }
 
-  private toUndirected(): Graph {
-    const undirected = new Graph({ multi: false, type: 'undirected' });
+  private toUndirected(): GraphLike {
+    const undirected = new GraphCtor({ multi: false, type: 'undirected' });
     this.graph.forEachNode((id, attrs) => undirected.addNode(id, attrs));
     this.graph.forEachEdge((_edge, _attrs, source, target) => {
       if (!undirected.hasEdge(source, target)) undirected.addEdge(source, target);
@@ -288,7 +326,7 @@ export class KnowledgeGraph {
 }
 
 function findAllSimplePaths(
-  graph: Graph,
+  graph: GraphLike,
   from: string,
   to: string,
   maxDepth: number,
