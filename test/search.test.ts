@@ -47,4 +47,24 @@ describe('Search', () => {
     expect(results.length).toBeGreaterThan(0);
     expect(results[0].nodeId).toBe('cake.md');
   });
+
+  it('fulltext returns empty array for empty string', () => {
+    const results = search.fulltext('');
+    expect(results).toEqual([]);
+  });
+
+  it('fulltext returns empty array for whitespace-only', () => {
+    const results = search.fulltext('   ');
+    expect(results).toEqual([]);
+  });
+
+  it('semantic returns empty array for empty string', async () => {
+    const results = await search.semantic('');
+    expect(results).toEqual([]);
+  });
+
+  it('semantic returns empty array for whitespace-only', async () => {
+    const results = await search.semantic('   ');
+    expect(results).toEqual([]);
+  });
 });

@@ -1,0 +1,49 @@
+schema: spec-driven
+
+context: |
+  Tech stack: Node.js 22, TypeScript 5.9 (ES2022, strict mode, NodeNext modules)
+  Architecture: CLI tool + MCP server; vault parser → graph store (SQLite + sqlite-vec) → search/community detection
+  Testing: Vitest 4.1 (30s timeout), 11 test files under test/
+  Package manager: npm (package-lock.json)
+  Build: tsc; CLI runner: tsx src/cli/index.ts; binary: kg
+  Dependencies: better-sqlite3, graphology, sqlite-vec, zod, commander, gray-matter, @huggingface/transformers, @modelcontextprotocol/sdk
+
+strict_tdd: true
+
+testing:
+  runner: vitest
+  command: npx vitest run
+  watch_command: npx vitest
+  include: test/**/*.test.ts
+  timeout: 30000
+  coverage_available: false
+  layers:
+    unit: true
+    integration: true
+    e2e: false
+
+rules:
+  proposal:
+    - Include rollback plan for risky changes
+    - Document impact on SQLite schema and graph structure
+  specs:
+    - Use Given/When/Then for scenarios
+    - Use RFC 2119 keywords (MUST, SHALL, SHOULD, MAY)
+  design:
+    - Document architecture decisions with rationale
+    - Include sequence diagrams for complex flows (MCP, embedding, search)
+  tasks:
+    - Group by phase, use hierarchical numbering
+    - Keep tasks completable in one session
+    - Preserve test-file naming convention: test/{lib}.test.ts
+  apply:
+    tdd: true
+    test_command: npx vitest run
+    follow_patterns: strict TypeScript, zod validation, graphology graph operations
+  verify:
+    test_command: npx vitest run
+    build_command: npx tsc
+    coverage_threshold: 0
+  archive:
+    - Warn before merging destructive deltas
+    - Preserve SQLite backward-compatibility notes in deltas

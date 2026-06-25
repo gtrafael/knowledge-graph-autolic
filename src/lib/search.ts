@@ -9,11 +9,13 @@ export class Search {
   ) {}
 
   async semantic(query: string, limit = 20): Promise<SearchResult[]> {
+    if (query.trim().length === 0) return [];
     const queryEmbedding = await this.embedder.embed(query);
     return this.store.searchVector(queryEmbedding, limit);
   }
 
   fulltext(query: string, limit = 20): SearchResult[] {
+    if (query.trim().length === 0) return [];
     return this.store.searchFullText(query).slice(0, limit);
   }
 }
