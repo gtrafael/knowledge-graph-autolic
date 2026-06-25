@@ -99,3 +99,52 @@ El cambio toca código original, pero se mantuvo acotado a compatibilidad de
 compilación y runtime Docker. La divergencia es mayor que en la contenedorización
 inicial, por lo que futuros cambios similares deben seguir justificándose y
 documentándose explícitamente.
+
+## 2026-06-22 — Guías De Documentación Del Fork
+
+**Commit:** `18e4a87`
+
+**Mensaje:** `docs: add fork documentation guidelines`
+
+### Contexto
+
+Tras añadir contenedorización y optimizar el runtime Docker, el fork necesitaba
+una base documental propia para que humanos y agentes pudieran evolucionarlo sin
+mezclar decisiones del fork con documentación upstream.
+
+### Cambios
+
+- `AGENTS.md`: guía operativa para agentes, con énfasis en mínima divergencia
+  respecto al proyecto original.
+- `docs/README.md`: índice de documentación propia del fork.
+- `docs/documentation-guidelines.md`: reglas y plantilla para registrar cambios
+  futuros.
+- `docs/fork-history.md`: historia inicial de cambios validados y commiteados.
+
+### Decisión
+
+Crear documentación propia del fork en archivos nuevos, sin modificar el
+`README.md` raíz. La documentación establece que los cambios staged o no
+validados no deben registrarse como historia definitiva y que cualquier cambio
+que toque código original debe justificar su impacto sobre futuros merges desde
+upstream.
+
+### Alternativas Descartadas
+
+- Modificar el `README.md` raíz: se descartó para preservar la documentación del
+  proyecto original.
+- Documentar cambios staged antes de commitearlos: se descartó para evitar que
+  pruebas o cambios no validados quedaran registrados como historia estable.
+
+### Validación
+
+- `git diff --check` sobre los documentos añadidos.
+- Verificación de que `README.md` raíz no tenía cambios.
+- Confirmación de que el commit documental quedó separado del commit funcional
+  Docker.
+
+### Impacto Sobre Upstream
+
+El cambio es aditivo y vive en documentación propia del fork. No modifica código
+fuente ni documentación upstream, por lo que mantiene baja la divergencia y
+facilita incorporar cambios futuros del proyecto original.

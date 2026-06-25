@@ -27,5 +27,6 @@ La documentación inicial cubre los commits:
 
 - `13fba55bee870a39369b37d72d59cb01ab39e633`
 - `8caeb85`
+- `18e4a87`
 
 Los cambios staged o no commiteados no se documentan como historia definitiva.
