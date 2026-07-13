@@ -5,3 +5,7 @@ dist/
 /vault/
 data/
 docs/superpowers/
+.atl/.skill-registry.cache.json
+.atl/skill-registry.md
+# Local AI runtime state
+.atl/
