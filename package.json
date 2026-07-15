@@ -5,6 +5,7 @@
   "scripts": {
     "build": "tsc",
     "test": "vitest run",
+    "test:build:node22": "sh test/build-node22.sh",
     "test:watch": "vitest",
     "cli": "tsx src/cli/index.ts"
   },
